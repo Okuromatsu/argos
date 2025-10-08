@@ -1,0 +1,58 @@
+---
+- name: Install argos agent to remote server
+  hosts: all
+  become: yes
+  vars:
+    local_agent_dir: "{{ playbook_dir }}/../agent"
+    remote_dir: /root
+    install_script: install_argos_agent.sh
+
+  tasks:
+    - name: Copy script files
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "{{ remote_dir }}/"
+        owner: root
+        group: root
+        mode: '0700'
+      loop:
+        - "{{ local_agent_dir }}/install_argos_agent.sh"
+        - "{{ local_agent_dir }}/argos-agent.py"
+
+    - name: Copy conf files
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "{{ remote_dir }}/"
+        owner: root
+        group: root
+        mode: '0600'
+      loop:
+        - "{{ local_agent_dir }}/argos-rules.json"
+        - "{{ local_agent_dir }}/iplist.conf"
+
+    - name: Launch install script
+      ansible.builtin.command:
+        cmd: "bash {{ remote_dir }}/{{ install_script }}"
+      register: install_result
+      changed_when: install_result.rc == 0
+      failed_when: install_result.rc != 0
+      ignore_errors: false
+      args:
+        chdir: "{{ remote_dir }}"
+    
+    - name: Show install logs if failed
+      ansible.builtin.debug:
+        msg: |
+          ===== ERROR : Installation failed =====
+          Return code : {{ install_result.rc }}
+          STDOUT :
+          {{ install_result.stdout }}
+          STDERR :
+          {{ install_result.stderr }}
+      when: install_result.rc != 0
+    
+    - name: If no error delete install script
+      ansible.builtin.file:
+        path: "{{ remote_dir }}/{{ install_script }}"
+        state: absent
+      when: install_result.rc == 0

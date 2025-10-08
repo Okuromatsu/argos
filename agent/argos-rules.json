@@ -1,0 +1,30 @@
+[
+{
+    "condition_param":"src_port",
+    "condition_value":"80",
+    "modified_param":"proto",
+    "modified_value":"HTTP",
+    "description":"Write HTTP in proto when src_port = 80"
+},
+{
+    "condition_param":"src_port",
+    "condition_value":"443",
+    "modified_param":"proto",
+    "modified_value":"HTTPS",
+    "description":"Write HTTPS in proto when src_port = 443"
+},
+{
+    "condition_param":"dst_port",
+    "condition_value":"80",
+    "modified_param":"proto",
+    "modified_value":"HTTP",
+    "description":"Write HTTP in proto when dst_port = 80"
+},
+{
+    "condition_param":"dst_port",
+    "condition_value":"443",
+    "modified_param":"proto",
+    "modified_value":"HTTPS",
+    "description":"Write HTTPS in proto when dst_port = 443"
+}
+]

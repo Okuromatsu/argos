@@ -1,0 +1,2 @@
+[default]
+YOUR_SERVER_IP_HERE ansible_ssh_private_key_file=PATH_TO_YOUR_SSH_PRIV_KEY

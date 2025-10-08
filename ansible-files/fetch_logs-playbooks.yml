@@ -1,0 +1,30 @@
+---
+- name: Fetch argos results on remote hosts
+  hosts: all
+  become: yes
+  vars:
+    local_agent_dir: "{{ playbook_dir }}/../logs"
+    remote_dir: /opt/argos
+    remote_result_file: "{{ remote_dir }}/argos-result_new.json"
+    local_result_file: "{{ local_logs_dir }}/argos-results-{{ inventory_hostname }}.json"
+
+  tasks:
+      - name: Check if the file exist
+        ansible.builtin.stat:
+          path: "{{ remote_result_file }}"
+        register: result_file
+
+      - name: Fetch Argos result
+        ansible.builtin.fetch:
+          src: "{{ remote_result_file }}"
+          dest: "{{ local_result_file }}"
+          flat: yes
+          fail_on_missing: yes
+          force: yes
+        when: result_file.stat.exists
+        register: fetch_result
+      
+      - name: Alert if no results found
+        ansible.builtin.debug:
+          msg: "No file found at {{ inventory_hostname }} in {{ remote_result_file }}"
+        when: not result_file.stat.exists
